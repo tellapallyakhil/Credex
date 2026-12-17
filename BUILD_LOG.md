@@ -13,3 +13,10 @@
 **Learned:** Next.js 16's `LayoutProps` global type lives in `.next/`, which is gitignored, so CI must run `next typegen` before `tsc --noEmit`.
 **Stuck on:** Nothing blocking; ready to build the workload UI and plain-English intake endpoint next.
 **Tomorrow:** Build the manual workload input form with `localStorage` persistence, implement the rate-limited and $5/day-capped `/api/intake` route with Zod schema validation + fallback, and add `PROMPTS.md`.
+
+## Day 3 — 2026-12-17
+**Hours worked:** 2.5
+**Shipped today:** Built the abuse-protected `/api/intake` endpoint (`checkIpRateLimit`, `MAX_INTAKE_INPUT_CHARS=1500`, and `$5/day` `checkDailySpendCap`), implemented the `intake` LLM parser with Zod validation, legacy model alias mapping, 8s timeout, and automatic manual-form fallback (`src/domains/intake/`), added 3 schema validation unit tests, documented prompts in `PROMPTS.md`, and shipped the interactive workload & results UI (`src/components/CostOptimizerClient.tsx`) with `localStorage` persistence, "Inferred" field badges, lever contribution bars, and top-3 model comparisons.
+**Learned:** Separating `resolveCatalogModelId` from raw Zod validation prevents users typing `"GPT-4"` from hitting a validation error while still flagging the mapped model as inferred for user review.
+**Stuck on:** Nothing blocking; database persistence for lead capture, transactional email, and dynamic OG shareable URLs are queued for Day 4.
+**Tomorrow:** Wire Postgres persistence for reports & leads, add Resend transactional email delivery, and build `/report/[id]` with PII stripping and dynamic `opengraph-image.tsx`.
