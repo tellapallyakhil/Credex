@@ -67,6 +67,13 @@ flowchart LR
 | `reporting` | Report persistence, PII stripping (`stripLeadPii`), email & OG cards | Never exposes email/company on public URLs |
 | `shared/guards` | IP rate limiting, max input length, daily LLM spend circuit breaker | Shared across `intake` and lead capture |
 
+### Implemented Docs & Milestones
+- [x] **Day 1:** Domain-driven Next.js scaffold, Vitest, GitHub Actions CI, `BUILD_LOG.md`
+- [x] **Day 2:** 18-model / 6-provider catalog (`PRICING_SOURCES.md`, `MODEL_TIERS.md`) & deterministic cost engine (6 unit tests)
+- [x] **Day 3:** Rate-limited & `$5/day`-capped `/api/intake` with Zod validation + fallback (`PROMPTS.md`, 3 unit tests) & interactive calculator UI with `localStorage` persistence
+- [ ] **Day 4:** Postgres lead/report persistence, Resend email delivery, shareable `/report/[id]` + dynamic `opengraph-image.tsx`
+- [ ] **Day 5–6:** Vercel deployment, Lighthouse audit, entrepreneurial docs (`GTM.md`, `UNIT_ECONOMICS.md`, `CUSTOMER_CONVERSATIONS.md`, `LANDING_COPY.md`, `METRICS.md`), `RETRO.md`, screenshots & demo video
+
 ---
 
 ## Quick Start
@@ -86,8 +93,9 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ```bash
 npm run lint       # ESLint
-npm run typecheck  # TypeScript (tsc --noEmit)
-npm test           # Vitest unit tests
+npm run typecheck  # Next.js typegen + TypeScript (tsc --noEmit)
+npm test           # Vitest unit tests (10/10 passing)
+npm run build      # Production Next.js build
 ```
 
 ### 3. Environment Variables
@@ -97,9 +105,11 @@ Create a `.env.local` file for local development (never commit `.env*` files):
 | Variable | Purpose | Required For |
 | :--- | :--- | :--- |
 | `LLM_API_KEY` | Server-side API key for plain-English intake | AI intake (falls back to manual form if unset) |
+| `LLM_BASE_URL` | OpenAI-compatible chat completions URL (optional) | Custom LLM provider endpoint |
+| `LLM_MODEL` | Model ID for intake extraction (default `gpt-4o-mini`) | AI intake model selection |
 | `DAILY_LLM_CAP_USD` | Hard daily spend ceiling (default `5.00`) | Cost safety guard |
-| `DATABASE_URL` | Postgres connection string (Supabase / Neon) | Saving reports & leads |
-| `RESEND_API_KEY` | Transactional email delivery key | Sending report links |
+| `DATABASE_URL` | Postgres connection string (Supabase / Neon) | Saving reports & leads (Day 4) |
+| `RESEND_API_KEY` | Transactional email delivery key | Sending report links (Day 4) |
 
 ### 4. Deploy
 
