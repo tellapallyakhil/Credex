@@ -20,3 +20,10 @@
 **Learned:** Separating `resolveCatalogModelId` from raw Zod validation prevents users typing `"GPT-4"` from hitting a validation error while still flagging the mapped model as inferred for user review.
 **Stuck on:** Nothing blocking; database persistence for lead capture, transactional email, and dynamic OG shareable URLs are queued for Day 4.
 **Tomorrow:** Wire Postgres persistence for reports & leads, add Resend transactional email delivery, and build `/report/[id]` with PII stripping and dynamic `opengraph-image.tsx`.
+
+## Day 4 — 2026-12-18
+**Hours worked:** 2.5
+**Shipped today:** Added Postgres report & lead persistence (`src/domains/reporting/repository.ts` using `pg` with auto-created `meterline_reports` table and in-memory fallback when `DATABASE_URL` is unset), Resend transactional email dispatch (`src/domains/reporting/email.ts`), rate-limited `POST /api/reports` with server-side deterministic recomputation, the PII-stripped public `/report/[id]` page (`src/app/report/[id]/page.tsx`), dynamic Open Graph card generation (`src/app/report/[id]/opengraph-image.tsx`), and the post-results "Save & Share Your Report" lead capture form in `CostOptimizerClient.tsx`.
+**Learned:** Recomputing `optimizeWorkload(lines)` on the server inside `POST /api/reports` prevents clients from forging savings numbers in shareable public URLs.
+**Stuck on:** Nothing blocking; ready to write `ARCHITECTURE.md`, `TESTS.md`, and the entrepreneurial docs (`GTM.md`, `UNIT_ECONOMICS.md`, `LANDING_COPY.md`, `METRICS.md`) on Day 5, plus deploy to Vercel.
+**Tomorrow:** Deploy to Vercel with Supabase Postgres + Resend + LLM env vars, run Lighthouse mobile audit, and complete `ARCHITECTURE.md`, `TESTS.md`, and entrepreneurial markdown deliverables.

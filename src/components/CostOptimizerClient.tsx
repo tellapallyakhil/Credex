@@ -83,6 +83,19 @@ function CostOptimizerForm({ initialLines }: { initialLines: WorkloadLine[] }) {
   const [inferredByLine, setInferredByLine] = useState<Record<string, Set<string>>>({});
   const [summary, setSummary] = useState<CostOptimizationSummary | null>(null);
 
+  const [leadEmail, setLeadEmail] = useState('');
+  const [companyName, setCompanyName] = useState('');
+  const [leadRole, setLeadRole] = useState('');
+  const [spendBand, setSpendBand] = useState('');
+  const [isSavingReport, setIsSavingReport] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [savedReport, setSavedReport] = useState<{
+    reportUrl: string;
+    reportPath: string;
+    emailSent: boolean;
+  } | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
+
   useEffect(() => {
     saveWorkloadLines(lines);
   }, [lines]);
@@ -162,7 +175,51 @@ function CostOptimizerForm({ initialLines }: { initialLines: WorkloadLine[] }) {
   }
 
   function handleCalculate() {
+    setSavedReport(null);
+    setSaveError(null);
     setSummary(optimizeWorkload(lines));
+  }
+
+  async function handleSaveReport(e: React.FormEvent) {
+    e.preventDefault();
+    if (!leadEmail.trim()) return;
+    setIsSavingReport(true);
+    setSaveError(null);
+
+    try {
+      const res = await fetch('/api/reports', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: leadEmail,
+          companyName: companyName || undefined,
+          role: leadRole || undefined,
+          monthlySpendBand: spendBand || undefined,
+          lines,
+        }),
+      });
+      const data = (await res.json()) as {
+        error?: string;
+        reportUrl?: string;
+        reportPath?: string;
+        emailSent?: boolean;
+      };
+
+      if (!res.ok || !data.reportUrl || !data.reportPath) {
+        setSaveError(data.error ?? 'Could not save report. Please try again.');
+        return;
+      }
+
+      setSavedReport({
+        reportUrl: data.reportUrl,
+        reportPath: data.reportPath,
+        emailSent: Boolean(data.emailSent),
+      });
+    } catch {
+      setSaveError('Network error while saving report. Please try again.');
+    } finally {
+      setIsSavingReport(false);
+    }
   }
 
   const totalLevers = useMemo(() => {
@@ -702,6 +759,145 @@ function CostOptimizerForm({ initialLines }: { initialLines: WorkloadLine[] }) {
                 </div>
               </div>
             ))}
+          </div>
+
+          {/* 4. Save & Share Report (Lead Capture after results) */}
+          <div className="rounded-xl border border-emerald-200 bg-slate-50 p-5 space-y-4">
+            <div>
+              <h3 className="text-base font-semibold text-slate-900">
+                {summary.totalMonthlySavings < 50
+                  ? 'Tell me when prices drop for my stack'
+                  : 'Save & share your report'}
+              </h3>
+              <p className="text-sm text-slate-600">
+                Get a permanent public link (your email &amp; company are stripped from the
+                shared URL) and an emailed copy.
+                {summary.totalMonthlySavings >= 1000 &&
+                  ' High-savings teams also get priority onboarding with Meterline.'}
+              </p>
+            </div>
+
+            {savedReport ? (
+              <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 space-y-2">
+                <p className="text-sm font-semibold text-emerald-950">
+                  Report saved!{' '}
+                  {savedReport.emailSent
+                    ? 'We also emailed you the link.'
+                    : 'Shareable link is ready below.'}
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <a
+                    href={savedReport.reportPath}
+                    className="text-sm font-medium text-emerald-800 underline break-all"
+                  >
+                    {savedReport.reportUrl}
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(savedReport.reportUrl);
+                      setCopiedLink(true);
+                      setTimeout(() => setCopiedLink(false), 2000);
+                    }}
+                    className="rounded-lg border border-emerald-700 bg-white px-3 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+                  >
+                    {copiedLink ? 'Copied!' : 'Copy link'}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleSaveReport} className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="lead-email"
+                    className="block text-xs font-medium text-slate-700"
+                  >
+                    Work Email *
+                  </label>
+                  <input
+                    id="lead-email"
+                    type="email"
+                    required
+                    value={leadEmail}
+                    onChange={(e) => setLeadEmail(e.target.value)}
+                    placeholder="you@company.com"
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="lead-company"
+                    className="block text-xs font-medium text-slate-700"
+                  >
+                    Company (optional)
+                  </label>
+                  <input
+                    id="lead-company"
+                    type="text"
+                    value={companyName}
+                    onChange={(e) => setCompanyName(e.target.value)}
+                    placeholder="Acme AI"
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="lead-role"
+                    className="block text-xs font-medium text-slate-700"
+                  >
+                    Role (optional)
+                  </label>
+                  <input
+                    id="lead-role"
+                    type="text"
+                    value={leadRole}
+                    onChange={(e) => setLeadRole(e.target.value)}
+                    placeholder="CTO / Staff Engineer"
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="lead-spend"
+                    className="block text-xs font-medium text-slate-700"
+                  >
+                    Monthly LLM Spend Band (optional)
+                  </label>
+                  <select
+                    id="lead-spend"
+                    value={spendBand}
+                    onChange={(e) => setSpendBand(e.target.value)}
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+                  >
+                    <option value="">Select band...</option>
+                    <option value="<$500">Under $500/mo</option>
+                    <option value="$500-$2k">$500 – $2,000/mo</option>
+                    <option value="$2k-$10k">$2,000 – $10,000/mo</option>
+                    <option value="$10k+">$10,000+/mo</option>
+                  </select>
+                </div>
+
+                {saveError && (
+                  <p className="sm:col-span-2 text-xs font-medium text-rose-700">
+                    {saveError}
+                  </p>
+                )}
+
+                <div className="sm:col-span-2 flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={isSavingReport || !leadEmail.trim()}
+                    className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                  >
+                    {isSavingReport
+                      ? 'Saving...'
+                      : summary.totalMonthlySavings >= 1000
+                        ? 'Save Report & Book Meterline Call'
+                        : 'Save & Email Report'}
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </section>
       )}
