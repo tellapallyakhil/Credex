@@ -51,8 +51,8 @@ export default async function OpenGraphImage({
           <div style={{ fontSize: 28, fontWeight: 700, color: '#34d399', letterSpacing: 2 }}>
             METERLINE • LLM COST AUDIT
           </div>
-          <div style={{ fontSize: 22, color: '#94a3b8' }}>
-            {lineCount} Workload{lineCount === 1 ? '' : 's'} Analysed
+          <div style={{ display: 'flex', fontSize: 22, color: '#94a3b8' }}>
+            {`${lineCount} Workload${lineCount === 1 ? '' : 's'} Analysed`}
           </div>
         </div>
 
@@ -60,8 +60,8 @@ export default async function OpenGraphImage({
           <div style={{ fontSize: 30, color: '#cbd5e1' }}>
             Potential Annual Savings
           </div>
-          <div style={{ fontSize: 108, fontWeight: 800, color: '#10b981', lineHeight: 1 }}>
-            {annualSavings}/yr
+          <div style={{ display: 'flex', fontSize: 108, fontWeight: 800, color: '#10b981', lineHeight: 1 }}>
+            {`${annualSavings}/yr`}
           </div>
         </div>
 
@@ -75,12 +75,12 @@ export default async function OpenGraphImage({
         >
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <span style={{ fontSize: 22, color: '#94a3b8' }}>Current Monthly</span>
-            <span style={{ fontSize: 40, fontWeight: 700 }}>{currentMonthly}/mo</span>
+            <span style={{ fontSize: 40, fontWeight: 700 }}>{`${currentMonthly}/mo`}</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <span style={{ fontSize: 22, color: '#94a3b8' }}>Optimised Monthly</span>
             <span style={{ fontSize: 40, fontWeight: 700, color: '#34d399' }}>
-              {optimisedMonthly}/mo
+              {`${optimisedMonthly}/mo`}
             </span>
           </div>
         </div>

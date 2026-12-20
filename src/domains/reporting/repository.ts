@@ -22,13 +22,19 @@ function getMemoryStore(): Map<string, StoredReport> {
 }
 
 function getPool(): Pool | null {
-  const url = process.env.DATABASE_URL;
+  const url = process.env.DATABASE_URL?.trim();
   if (!url) return null;
 
   if (!globalForReporting.__meterlinePgPool) {
-    const isLocal = url.includes('localhost') || url.includes('127.0.0.1');
+    const parsed = new URL(url);
+    const isLocal =
+      parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1';
     globalForReporting.__meterlinePgPool = new Pool({
-      connectionString: url,
+      host: parsed.hostname,
+      port: parsed.port ? Number(parsed.port) : 5432,
+      user: decodeURIComponent(parsed.username),
+      password: decodeURIComponent(parsed.password),
+      database: parsed.pathname.replace(/^\//, '') || 'postgres',
       ssl: isLocal ? false : { rejectUnauthorized: false },
       max: 5,
     });
