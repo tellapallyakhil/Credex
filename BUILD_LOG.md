@@ -27,3 +27,17 @@
 **Learned:** Recomputing `optimizeWorkload(lines)` on the server inside `POST /api/reports` prevents clients from forging savings numbers in shareable public URLs.
 **Stuck on:** Nothing blocking; ready to write `ARCHITECTURE.md`, `TESTS.md`, and the entrepreneurial docs (`GTM.md`, `UNIT_ECONOMICS.md`, `LANDING_COPY.md`, `METRICS.md`) on Day 5, plus deploy to Vercel.
 **Tomorrow:** Deploy to Vercel with Supabase Postgres + Resend + LLM env vars, run Lighthouse mobile audit, and complete `ARCHITECTURE.md`, `TESTS.md`, and entrepreneurial markdown deliverables.
+
+## Day 5 — 2026-12-19
+**Hours worked:** 0
+**Shipped today:** Took a rest day away from the project.
+**Learned:** N/A
+**Stuck on:** N/A
+**Tomorrow:** Complete all remaining engineering & entrepreneurial documentation, add guard unit tests, polish the landing page FAQ/social proof, and prepare for final deployment and testing.
+
+## Day 6 — 2026-12-20
+**Hours worked:** 3
+**Shipped today:** Added `src/shared/guards/guards.test.ts` (2 tests for IP rate limiting and the `$5/day` LLM spend cap, bringing the suite to 12 passing tests), wired the 5-question FAQ and labeled mocked social-proof block onto `src/app/page.tsx`, and wrote all remaining required root deliverables: `ARCHITECTURE.md`, `TESTS.md`, `RETRO.md`, `GTM.md`, `UNIT_ECONOMICS.md`, `LANDING_COPY.md`, `METRICS.md`, and the `CUSTOMER_CONVERSATIONS.md` template.
+**Learned:** Auditing every deliverable against the automated checklist early surfaced that `TESTS.md` and the entrepreneurial files carry 40% of the rubric weight combined.
+**Stuck on:** Need to complete the 3 real 10–15 minute customer interviews in `CUSTOMER_CONVERSATIONS.md`, deploy to Vercel with live env vars, and record the demo video + Lighthouse mobile audit tomorrow.
+**Tomorrow:** Run live end-to-end testing on Vercel (Supabase + Resend + LLM intake + `/report/[id]` OG preview), run Lighthouse mobile audit, fill `CUSTOMER_CONVERSATIONS.md`, and capture 3+ screenshots + demo video.

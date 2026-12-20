@@ -1,0 +1,20 @@
+# Retrospective
+
+## 1. The Hardest Bug You Hit (and How You Found It)
+The trickiest bug was a build-time failure on `/report/[id]` right after adding Postgres lookups. Locally in `next dev`, the page rendered fine, and `tsc --noEmit` + `eslint` passed. However, `npm run build` failed during static prerendering with: `Next.js encountered uncached or runtime data during prerendering` because Next.js 16 enables Cache Components by default and rejects uncached `await params` / DB reads outside a `<Suspense>` boundary. At first I suspected `generateMetadata`, then `pg` bundling on the Edge runtime, before reading the full Next.js 16 prerender trace carefully. Moving the async `await params` + `getPublicReportById(id)` call into a dedicated `<ReportContent />` child component wrapped in `<Suspense>` inside `PublicReportPage` fixed the build immediately and gave us Partial Prerendering (`◐`) for free.
+
+## 2. A Decision You Reversed During the Week
+Early on Day 3, I designed the `intake` Zod schema to require exact catalog model IDs (e.g., `gpt-6.3-astra` or `claude-opus-5-5`) and reject anything else. During prompt testing, it became obvious that real engineers describe their stack using legacy or shorthand names like `"GPT-4"`, `"GPT-4o"`, or `"Claude Sonnet"`. Rejecting those inputs forced unnecessary fallbacks to the manual form. I reversed that strictness by adding `resolveCatalogModelId()` in `src/domains/intake/schema.ts` to map common aliases to current catalog entries while automatically adding `modelId` and `providerId` to `inferredFields` so the user sees and confirms the mapping before any cost math runs.
+
+## 3. How Your Intake Prompt Evolved
+An early prompt simply asked the LLM to "output JSON matching the TypeScript interface" without specifying what to do for missing fields. When tested with `"We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets"`, the model either invented token counts silently or merged both jobs into a single line. I fixed this by: (a) adding explicit rules to split distinct jobs into separate `lines` entries, (b) providing concrete default token heuristics per task type, (c) requiring an `inferredFields` array so the UI marks guessed numbers with an **Inferred** badge, and (d) enforcing `response_format: { type: 'json_object' }` with an 8-second `AbortController` timeout.
+
+## 4. How You Used AI Coding Tools
+I used an AI coding assistant throughout the week for scaffolding boilerplate, drafting Tailwind UI components, and writing repetitive unit-test fixtures. I explicitly **did not** trust AI with two things: (1) live model pricing and benchmark tiers (every rate in `PRICING_SOURCES.md` and `MODEL_TIERS.md` was verified against official provider pages), and (2) the sequential lever-ordering math in `cost-engine/engine.ts`, which I checked by hand to guarantee zero double-counting. One concrete time AI got it wrong and I caught it: during Day 3, the generated React component called `setLines(loadWorkloadLines())` synchronously inside `useEffect`, which triggered React 19's `react-hooks/set-state-in-effect` ESLint error; I replaced it with `useSyncExternalStore` to handle client hydration cleanly without effect-driven state resets.
+
+## 5. Self-Rating (1–10)
+- **Discipline (8/10):** Kept daily commits and build logs honest across the week, including logging a zero-hour missed day rather than padding it.
+- **Code Quality (9/10):** Strict domain boundaries (`cost-engine` has zero AI/network/DB imports), shared TypeScript types, and 12 passing unit tests in CI.
+- **Design Sense (8/10):** Clean, high-contrast Tailwind layout with clear "Inferred" badges, visual lever bars, and a crisp `next/og` social card.
+- **Problem-Solving (9/10):** Diagnosed Next.js 16 `typegen` CI failures, Cache Components `<Suspense>` prerendering, and React 19 hydration lint rules cleanly.
+- **Product Thinking (8/10):** Enforced honest `<$50/mo` messaging, post-results-only email capture, and server-side cost recomputation so shared reports stay trustworthy.

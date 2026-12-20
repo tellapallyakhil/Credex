@@ -71,8 +71,9 @@ flowchart LR
 - [x] **Day 1:** Domain-driven Next.js scaffold, Vitest, GitHub Actions CI, `BUILD_LOG.md`
 - [x] **Day 2:** 18-model / 6-provider catalog (`PRICING_SOURCES.md`, `MODEL_TIERS.md`) & deterministic cost engine (6 unit tests)
 - [x] **Day 3:** Rate-limited & `$5/day`-capped `/api/intake` with Zod validation + fallback (`PROMPTS.md`, 3 unit tests) & interactive calculator UI with `localStorage` persistence
-- [ ] **Day 4:** Postgres lead/report persistence, Resend email delivery, shareable `/report/[id]` + dynamic `opengraph-image.tsx`
-- [ ] **Day 5–6:** Vercel deployment, Lighthouse audit, entrepreneurial docs (`GTM.md`, `UNIT_ECONOMICS.md`, `CUSTOMER_CONVERSATIONS.md`, `LANDING_COPY.md`, `METRICS.md`), `RETRO.md`, screenshots & demo video
+- [x] **Day 4:** Postgres lead/report persistence, Resend email delivery, shareable `/report/[id]` + dynamic `opengraph-image.tsx`
+- [x] **Day 5–6:** Landing FAQ & mocked social proof, `ARCHITECTURE.md`, `TESTS.md` (12 unit tests), `RETRO.md`, `GTM.md`, `UNIT_ECONOMICS.md`, `LANDING_COPY.md`, `METRICS.md`
+- [ ] **Final Pre-Submit:** Live Vercel deployment + Lighthouse audit, 3 real interviews in `CUSTOMER_CONVERSATIONS.md`, screenshots & demo video
 
 ---
 
@@ -94,7 +95,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ```bash
 npm run lint       # ESLint
 npm run typecheck  # Next.js typegen + TypeScript (tsc --noEmit)
-npm test           # Vitest unit tests (10/10 passing)
+npm test           # Vitest unit tests (12/12 passing)
 npm run build      # Production Next.js build
 ```
 

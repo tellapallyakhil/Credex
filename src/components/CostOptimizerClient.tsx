@@ -1,3 +1,5 @@
+
+
 'use client';
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
@@ -51,7 +53,7 @@ function formatUsd(amount: number): string {
   }).format(amount);
 }
 
-const emptySubscribe = () => () => {};
+const emptySubscribe = () => () => { };
 
 export function CostOptimizerClient() {
   const isClient = useSyncExternalStore(
@@ -299,11 +301,10 @@ function CostOptimizerForm({ initialLines }: { initialLines: WorkloadLine[] }) {
         {intakeNotice && (
           <div
             role="status"
-            className={`mt-4 rounded-xl border p-3 text-sm ${
-              intakeNotice.kind === 'info'
+            className={`mt-4 rounded-xl border p-3 text-sm ${intakeNotice.kind === 'info'
                 ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
                 : 'border-amber-200 bg-amber-50 text-amber-900'
-            }`}
+              }`}
           >
             {intakeNotice.text}
           </div>
