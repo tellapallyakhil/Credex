@@ -70,7 +70,12 @@ export async function parsePlainEnglishWorkload(
 
     let parsedJson: unknown;
     try {
-      parsedJson = JSON.parse(rawContent);
+      const cleaned = rawContent
+        .trim()
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/\s*```$/, '')
+        .trim();
+      parsedJson = JSON.parse(cleaned);
     } catch {
       return {
         status: 'fallback',
