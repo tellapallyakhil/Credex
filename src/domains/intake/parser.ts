@@ -2,7 +2,7 @@ import { buildIntakeUserPrompt, INTAKE_SYSTEM_PROMPT } from './prompt';
 import { validateAndNormalizeIntakePayload } from './schema';
 import type { IntakeParseResult } from './types';
 
-const DEFAULT_TIMEOUT_MS = 15000;
+const DEFAULT_TIMEOUT_MS = 25000;
 
 export async function parsePlainEnglishWorkload(
   description: string,
