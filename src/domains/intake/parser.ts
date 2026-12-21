@@ -1,5 +1,8 @@
 import { buildIntakeUserPrompt, INTAKE_SYSTEM_PROMPT } from './prompt';
-import { validateAndNormalizeIntakePayload } from './schema';
+import {
+  isOffTopicIntakeInput,
+  validateAndNormalizeIntakePayload,
+} from './schema';
 import type { IntakeParseResult } from './types';
 
 const DEFAULT_TIMEOUT_MS = 25000;
@@ -8,6 +11,15 @@ export async function parsePlainEnglishWorkload(
   description: string,
   options: { timeoutMs?: number } = {},
 ): Promise<IntakeParseResult> {
+  if (isOffTopicIntakeInput(description)) {
+    return {
+      status: 'fallback',
+      reason: 'off_topic',
+      message:
+        'Only LLM API workload descriptions are supported (e.g. models, request volume, tasks). Off-topic requests are blocked.',
+    };
+  }
+
   const apiKey = process.env.LLM_API_KEY;
   if (!apiKey) {
     return {
@@ -89,9 +101,10 @@ export async function parsePlainEnglishWorkload(
     if (!validated.ok) {
       return {
         status: 'fallback',
-        reason: 'invalid_schema',
-        message:
-          'Extracted workload failed schema validation. Please fill in the manual form below.',
+        reason: validated.rejected ? 'off_topic' : 'invalid_schema',
+        message: validated.rejected
+          ? 'Only LLM API workload descriptions are supported. Please describe your models and monthly volume, or use the manual form below.'
+          : 'Extracted workload failed schema validation. Please fill in the manual form below.',
       };
     }
 

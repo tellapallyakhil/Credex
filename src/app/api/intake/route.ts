@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { parsePlainEnglishWorkload, type IntakeParseResult } from '@/domains/intake';
+import {
+  isOffTopicIntakeInput,
+  parsePlainEnglishWorkload,
+  type IntakeParseResult,
+} from '@/domains/intake';
 import {
   checkDailySpendCap,
   checkIpRateLimit,
@@ -59,6 +63,18 @@ export async function POST(request: Request): Promise<NextResponse<IntakeParseRe
         message: `Please enter a description between 1 and ${MAX_INTAKE_INPUT_CHARS} characters.`,
       },
       { status: 400 },
+    );
+  }
+
+  if (isOffTopicIntakeInput(parsed.data.description)) {
+    return NextResponse.json(
+      {
+        status: 'fallback',
+        reason: 'off_topic',
+        message:
+          'Only LLM API workload descriptions are supported (e.g. models, request volume, tasks). Off-topic requests are blocked.',
+      },
+      { status: 200 },
     );
   }
 

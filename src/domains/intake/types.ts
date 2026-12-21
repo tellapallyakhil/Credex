@@ -13,6 +13,13 @@ export type IntakeParseResult =
     }
   | {
       status: 'fallback';
-      reason: 'timeout' | 'invalid_schema' | 'rate_limited' | 'budget_exhausted' | 'disabled' | 'error';
+      reason:
+        | 'timeout'
+        | 'invalid_schema'
+        | 'rate_limited'
+        | 'budget_exhausted'
+        | 'off_topic'
+        | 'disabled'
+        | 'error';
       message: string;
     };

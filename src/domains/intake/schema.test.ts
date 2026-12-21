@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { validateAndNormalizeIntakePayload } from './schema';
+import {
+  isOffTopicIntakeInput,
+  validateAndNormalizeIntakePayload,
+} from './schema';
 
 describe('intake schema validation', () => {
   it('validates structured LLM output and maps legacy model names to catalog models', () => {
@@ -69,5 +72,18 @@ describe('intake schema validation', () => {
 
     const result = validateAndNormalizeIntakePayload(badSharePayload);
     expect(result.ok).toBe(false);
+  });
+
+  it('blocks off-topic code requests while allowing legitimate code-generation workloads', () => {
+    expect(isOffTopicIntakeInput('give a code for reverse a string')).toBe(true);
+    expect(
+      isOffTopicIntakeInput('We run a code generation bot on GPT-4 with 50k requests/mo'),
+    ).toBe(false);
+
+    const rejected = validateAndNormalizeIntakePayload({ rejected: true, lines: [] });
+    expect(rejected.ok).toBe(false);
+    if (!rejected.ok) {
+      expect(rejected.rejected).toBe(true);
+    }
   });
 });

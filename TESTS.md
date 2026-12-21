@@ -10,7 +10,7 @@ npm run lint      # ESLint
 npm run typecheck # next typegen && tsc --noEmit
 ```
 
-## Test Inventory (12 Tests Across 4 Files)
+## Test Inventory (13 Tests Across 4 Files)
 
 ### 1. `src/domains/cost-engine/engine.test.ts` (6 tests)
 - **Baseline monthly cost:** Verifies exact per-1M token input/output math (`$8/1M` input, `$40/1M` output).
@@ -20,10 +20,11 @@ npm run typecheck # next typegen && tsc --noEmit
 - **Top-3 model options:** Verifies `topThreeOptions` returns 3 eligible models sorted by ascending estimated monthly cost.
 - **Multi-line aggregation:** Verifies multiple workload lines aggregate accurately into monthly and annual savings.
 
-### 2. `src/domains/intake/schema.test.ts` (3 tests)
+### 2. `src/domains/intake/schema.test.ts` (4 tests)
 - **Valid extraction & legacy alias mapping:** Confirms valid JSON passes `validateAndNormalizeIntakePayload`, maps `"gpt-4"` to `gpt-6.3-astra`, and tags `modelId`/`providerId` as `inferredFields`.
 - **Invalid counts rejection:** Confirms negative requests or zero token counts are rejected cleanly.
 - **Out-of-range share & task rejection:** Confirms `repeatedPrefixShare > 1` and unknown `taskType` values fail schema validation.
+- **Off-topic & prompt-injection guardrail:** Confirms `"give a code for reverse a string"` and `{ rejected: true, lines: [] }` are blocked while legitimate code-generation workload descriptions pass.
 
 ### 3. `src/domains/reporting/types.test.ts` (1 test)
 - **PII stripping (`stripLeadPii`):** Verifies `email`, `companyName`, `role`, and `monthlySpendBand` are completely removed from `PublicReport` objects before rendering `/report/[id]`.

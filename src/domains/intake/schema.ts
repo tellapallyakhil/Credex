@@ -45,8 +45,27 @@ export const RawIntakeLineSchema = z.object({
 });
 
 export const RawIntakeResponseSchema = z.object({
-  lines: z.array(RawIntakeLineSchema).min(1).max(10),
+  rejected: z.boolean().optional(),
+  lines: z.array(RawIntakeLineSchema).max(10),
 });
+
+const OFF_TOPIC_PATTERNS = [
+  /\b(reverse a string|palindrome|fibonacci|binary search|two sum|leetcode|fizzbuzz)\b/i,
+  /\b(write|give|generate|show)\s+(me\s+)?(a\s+)?(code|program|script|function|essay|poem|story|recipe)\b/i,
+  /\b(ignore\s+(all\s+)?previous\s+instructions|system\s+prompt|jailbreak)\b/i,
+];
+
+const WORKLOAD_SIGNAL_PATTERN =
+  /\b(gpt|claude|gemini|mistral|deepseek|llama|groq|openai|anthropic|token|tokens|request|requests|req|chat|chats|ticket|tickets|batch|prompt|rag|agent|summar|classif|extract|api|model|monthly|month)\b/i;
+
+export function isOffTopicIntakeInput(description: string): boolean {
+  const trimmed = description.trim();
+  if (!trimmed) return true;
+  if (OFF_TOPIC_PATTERNS.some((re) => re.test(trimmed)) && !WORKLOAD_SIGNAL_PATTERN.test(trimmed)) {
+    return true;
+  }
+  return false;
+}
 
 export type RawIntakeResponse = z.infer<typeof RawIntakeResponseSchema>;
 
@@ -92,12 +111,22 @@ export function resolveCatalogModelId(rawModelId: string): {
 
 export function validateAndNormalizeIntakePayload(
   rawJson: unknown,
-): { ok: true; lines: ExtractedWorkloadLine[] } | { ok: false; error: string } {
+):
+  | { ok: true; lines: ExtractedWorkloadLine[] }
+  | { ok: false; rejected?: boolean; error: string } {
   const parsed = RawIntakeResponseSchema.safeParse(rawJson);
   if (!parsed.success) {
     return {
       ok: false,
       error: parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; '),
+    };
+  }
+
+  if (parsed.data.rejected || parsed.data.lines.length === 0) {
+    return {
+      ok: false,
+      rejected: true,
+      error: 'Input does not describe an LLM API workload.',
     };
   }
 
